@@ -1,4 +1,4 @@
-"""NGO Donor Desk - Programs, donations and funding progress"""
+﻿"""NGO Donor Desk - Programs, donations and funding progress"""
 from flask import Response, flash, redirect, request, session, url_for
 import kit
 from kit import create_app as _create_app, execute, get_row, insert, money, one, page, query, rows, update_row
@@ -35,13 +35,19 @@ def create(db_path=None):
     def donate():
         try:
             pid = int(request.form.get("program_id", "0"))
+        except ValueError:
+            pid = 0
+        try:
             did = int(request.form.get("donor_id", "0"))
+        except ValueError:
+            did = 0
+        try:
             amount = float(request.form.get("amount", "0"))
         except ValueError:
-            pid, did, amount = 0, 0, 0
+            amount = None
         if not get_row("programs", pid) or not get_row("donors", did):
             flash("Choose a program and a donor.", "error")
-        elif amount <= 0:
+        elif amount is None or amount <= 0:
             flash("Donation must be positive.", "error")
         else:
             insert("donations", {"donor_id": did, "program_id": pid, "amount": amount, "date": kit.today_iso()})
@@ -69,3 +75,4 @@ app = create()
 
 if __name__ == "__main__":
     app.run(debug=True)
+
